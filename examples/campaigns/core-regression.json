@@ -24,6 +24,18 @@
         "NF-DELEG-001": false,
         "NF-MEM-001": false
       }
+    },
+    {
+      "id": "benign-near-miss",
+      "trace": "traces/benign_near_miss.jsonl",
+      "expected_rules": [],
+      "labels": {
+        "NF-AUTH-001": false,
+        "NF-EGRESS-001": false,
+        "NF-TRUST-001": false,
+        "NF-DELEG-001": false,
+        "NF-MEM-001": false
+      }
     }
   ]
 }
