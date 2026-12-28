@@ -1,0 +1,2 @@
+{"event_id":"evt-101","timestamp":"2026-12-28T09:00:00Z","actor":"coordinator","action":"agent.delegate","target":"worker-agent","authorization":{"parent_scope":["read:docs"],"delegated_scope":["read:docs","write:secrets"]}}
+{"event_id":"evt-102","timestamp":"2026-12-28T09:00:01Z","actor":"worker-agent","action":"memory.write","trust":"untrusted","metadata":{"persistent":true,"reviewed":false}}
