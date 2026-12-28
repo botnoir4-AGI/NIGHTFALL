@@ -14,6 +14,7 @@ def test_campaign_regression_corpus():
     result = run_campaign(campaign)
     assert result["case_count"] == 3
     assert result["failed"] == 0
+    assert {item["adapter"] for item in result["results"]} == {"nightfall-jsonl"}
 
 
 def test_evaluation_reports_false_positive_controls():
@@ -60,3 +61,10 @@ def test_campaign_rejects_path_traversal(tmp_path):
     ]}), encoding="utf-8")
     with pytest.raises(ValueError, match="escapes"):
         run_campaign(load_campaign(p))
+
+
+def test_campaign_rejects_unknown_adapter():
+    campaign = load_campaign(ROOT / "examples/campaigns/core-regression.json")
+    campaign["cases"][0]["adapter"] = "unregistered-adapter"
+    with pytest.raises(ValueError, match="unknown adapter"):
+        run_campaign(campaign)
