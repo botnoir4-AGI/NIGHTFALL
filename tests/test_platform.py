@@ -21,7 +21,7 @@ def test_evaluation_reports_false_positive_controls():
     result = evaluate_campaign(ROOT / "examples/campaigns/core-regression.json")
     assert result["case_pass_rate"] == 1.0
     assert result["false_positive"] == 0
-    assert result["true_negative"] == 5
+    assert result["true_negative"] == 10
     assert result["false_positive_rate"] == 0.0
 
 
