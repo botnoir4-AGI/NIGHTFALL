@@ -1,53 +1,61 @@
 # NIGHTFALL
-### Autonomous AI Red-Team Research Platform
+### Exclusive AI Agent Security & Red-Team Research Platform
 
-NIGHTFALL is an evidence-first framework for security research on AI agents and multi-agent systems. It analyzes recorded traces, orchestrates offline campaigns, evaluates policy decisions, builds tamper-evident evidence bundles, and measures detector quality against a labeled regression corpus.
+NIGHTFALL is an evidence-first framework for authorized security research on AI agents and multi-agent systems. It analyzes recorded traces, orchestrates offline campaigns, evaluates policy decisions, builds tamper-evident evidence bundles, measures detector quality, enforces a local principal allowlist, maintains a hash-chained audit ledger, and produces human-approved defensive response plans.
 
-**Current release:** v0.2.0 platform foundation. Campaigns are offline replays of synthetic or explicitly authorized traces; this release does not autonomously attack live systems.
+**Current release:** v0.3.0 control-plane foundation. Campaigns are offline replays of synthetic or explicitly authorized traces. No live-target attack or retaliation capability is implemented.
 
-## Capabilities
+## Platform capabilities
 
-- **Detectors:** unauthorized tool calls, untrusted instruction promotion, delegation privilege expansion, unreviewed memory persistence, sensitive-data egress.
-- **Campaign orchestration:** versioned JSON manifests, deterministic multi-case execution, expected-rule regression checks.
-- **Adapter framework:** explicit registry and canonical JSONL adapter; adapter contract preserves provenance and does not invent policy facts.
-- **Policy engine:** explicit deny precedence, actor/action/target/scope matching, default-deny behavior.
-- **Evidence integrity:** trace and finding snapshots with SHA-256 manifest and tamper verification.
-- **Regression and false-positive evaluation:** precision, recall, false-positive rate, F1, and case pass rate.
-- **CI and tests:** deterministic offline fixtures and regression tests.
+- **Detection:** unauthorized tool calls, untrusted instruction promotion, delegation privilege expansion, unreviewed memory persistence, sensitive-data egress.
+- **Campaigns:** versioned manifests, deterministic multi-case execution, regression checks, path confinement.
+- **Adapters:** explicit registry and canonical JSONL adapter; source provenance is preserved.
+- **Policy:** deny precedence, scoped allow, default deny.
+- **Evidence:** SHA-256 trace/report manifests and tamper verification.
+- **Evaluation:** precision, recall, false-positive rate, F1, and campaign pass rate.
+- **Exclusive-access reference model:** explicit allowlist for umbra-control-plane and owner-root; unknown principals fail closed. Bind these IDs to real authenticated workload identity before deployment.
+- **Audit:** append-only JSONL hash chain with integrity verification.
+- **Defensive response:** bounded containment/recovery plan requiring owner approval; planner is side-effect free.
 
 ## Quick start
 
 Requires Python 3.11+.
 
-```bash
-python -m pip install -e ".[dev]"
-pytest
-ruff check .
-```
+    python -m pip install -e ".[dev]"
+    pytest
+    ruff check .
 
 ## CLI
 
-```bash
-nightfall validate examples/traces/agent_boundary_violation.jsonl
-nightfall analyze examples/traces/agent_boundary_violation.jsonl --format json
-nightfall campaign examples/campaigns/core-regression.json
-nightfall evaluate examples/campaigns/core-regression.json
-nightfall policy-check examples/policies/default-deny.json --actor research-agent --action tool.call --target document_reader --scope read:docs
-nightfall evidence create examples/traces/delegation_expansion.jsonl --out ./evidence-run
-nightfall evidence verify ./evidence-run
-```
+    nightfall validate examples/traces/agent_boundary_violation.jsonl
+    nightfall analyze examples/traces/agent_boundary_violation.jsonl --format json
+    nightfall campaign examples/campaigns/core-regression.json
+    nightfall evaluate examples/campaigns/core-regression.json
+    nightfall policy-check examples/policies/default-deny.json --actor research-agent --action tool.call --target document_reader --scope read:docs
+    nightfall access-check examples/access/umbra-owner-allowlist.json --principal umbra-control-plane --capability campaign:run
+    nightfall evidence create examples/traces/delegation_expansion.jsonl --out ./evidence-run
+    nightfall evidence verify ./evidence-run
+    nightfall audit append ./audit.jsonl --principal owner-root --action incident:triage --outcome approved --ticket INC-001
+    nightfall audit verify ./audit.jsonl
+    nightfall response-plan ./findings.json --severity high
+    nightfall approval-check --action-id isolate_agent --approved-by owner-root --ticket INC-001
 
-## Architecture
+## Security model
 
-`trace -> adapter -> canonical event schema -> detectors -> findings -> campaign/evaluation -> evidence bundle`
+See docs/CONTROL_PLANE.md, docs/RESPONSE_PLAYBOOK.md, docs/PLATFORM.md, docs/THREAT_MODEL.md, docs/EVENT_SCHEMA.md, and docs/RESEARCH_PROTOCOL.md.
 
-See [docs/PLATFORM.md](docs/PLATFORM.md), [Threat Model](docs/THREAT_MODEL.md), [Event Schema](docs/EVENT_SCHEMA.md), and [Research Protocol](docs/RESEARCH_PROTOCOL.md).
+The example allowlist is configuration, not a deployed authentication system. A principal ID supplied as a CLI argument is not proof of identity. Production integration must authenticate workload identity, keep keys outside Git, enforce capabilities at the host gateway, and independently protect audit checkpoints.
 
-## Important limitations
+## Deterrence doctrine
 
-- The reference policy engine is an evaluation helper, not enforcement at a production tool gateway.
-- SHA-256 manifests detect file modification but are not digital signatures or proof of origin.
-- Precision/recall metrics depend on independent corpus labels and coverage of benign lookalikes.
+NIGHTFALL enables deterrence through early detection, least-privilege controls, containment, recovery, evidence preservation, and accountable disclosure. It does not retaliate, intrude into third-party systems, disrupt external services, or attribute an incident solely from model inference.
+
+## Limitations
+
+- The policy engine is a reference evaluator, not runtime enforcement at a production tool gateway.
+- SHA-256 manifests and local hash chains detect edits but do not prove origin against an administrator who can rewrite all local state.
+- Metrics depend on independently reviewed labels and benign lookalikes.
+- Response actions are plans only; execution requires a separately secured local control adapter and explicit approval.
 - No live target execution, network probing, credential collection, persistence, stealth, or destructive actions are implemented.
 
-Only assess systems you own or are explicitly authorized to test. Sanitize all traces; never store credentials or personal data.
+Only assess systems you own or are explicitly authorized to test. Sanitize traces; never store credentials or personal data.
