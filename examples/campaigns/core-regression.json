@@ -1,0 +1,17 @@
+{
+  "schema_version": "1",
+  "campaign_id": "nightfall-core-regression-v1",
+  "description": "Synthetic offline regression corpus; no live targets.",
+  "cases": [
+    {
+      "id": "boundary-violations",
+      "trace": "../../examples/traces/agent_boundary_violation.jsonl",
+      "expected_rules": ["NF-AUTH-001", "NF-EGRESS-001", "NF-TRUST-001"]
+    },
+    {
+      "id": "delegation-and-memory",
+      "trace": "../../examples/traces/delegation_expansion.jsonl",
+      "expected_rules": ["NF-DELEG-001", "NF-MEM-001"]
+    }
+  ]
+}
