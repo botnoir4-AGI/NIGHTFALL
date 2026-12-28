@@ -1,0 +1,48 @@
+import json
+from pathlib import Path
+import pytest
+from nightfall.campaign import load_campaign, run_campaign
+from nightfall.evaluation import evaluate_campaign
+from nightfall.evidence import create_bundle, verify_bundle
+from nightfall.policy import PolicyEngine
+
+ROOT = Path(__file__).parents[1]
+
+
+def test_campaign_regression_corpus():
+    campaign = load_campaign(ROOT / "examples/campaigns/core-regression.json")
+    result = run_campaign(campaign)
+    assert result["case_count"] == 2
+    assert result["failed"] == 0
+
+
+def test_evaluation_reports_metrics():
+    result = evaluate_campaign(ROOT / "examples/campaigns/core-regression.json")
+    assert result["case_pass_rate"] == 1.0
+    assert result["false_positive"] == 0
+
+
+def test_policy_is_default_deny():
+    policy = PolicyEngine.from_file(str(ROOT / "examples/policies/default-deny.json"))
+    assert policy.evaluate(actor="unknown", action="tool.call", target="shell").decision == "deny"
+    assert policy.evaluate(actor="research-agent", action="tool.call",
+                           target="document_reader", scope="read:docs").decision == "allow"
+    assert policy.evaluate(actor="research-agent", action="data.egress",
+                           target="sink").decision == "deny"
+
+
+def test_evidence_bundle_detects_tampering(tmp_path):
+    trace = ROOT / "examples/traces/delegation_expansion.jsonl"
+    create_bundle(trace, tmp_path / "bundle")
+    assert verify_bundle(tmp_path / "bundle")["valid"] is True
+    (tmp_path / "bundle" / "trace.jsonl").write_text("tampered", encoding="utf-8")
+    assert verify_bundle(tmp_path / "bundle")["valid"] is False
+
+
+def test_campaign_rejects_path_traversal(tmp_path):
+    p = tmp_path / "campaign.json"
+    p.write_text(json.dumps({"schema_version":"1","cases":[
+        {"id":"escape","trace":"../../etc/passwd","expected_rules":[]}
+    ]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="escapes"):
+        run_campaign(load_campaign(p))
