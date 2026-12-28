@@ -8,7 +8,7 @@ from .schema import load_jsonl
 
 
 def load_campaign(path: str | Path) -> dict:
-    source = Path(path)
+    source = Path(path).resolve()
     campaign = json.loads(source.read_text(encoding="utf-8"))
     if campaign.get("schema_version") != "1" or not isinstance(campaign.get("cases"), list):
         raise ValueError("campaign requires schema_version='1' and a cases array")
@@ -21,18 +21,19 @@ def load_campaign(path: str | Path) -> dict:
         seen.add(case["id"])
         if case.get("expected_rules") is not None and not isinstance(case["expected_rules"], list):
             raise ValueError(f"case {case['id']}: expected_rules must be an array")
-    campaign["_root"] = str(source.parent.resolve())
+    # Campaigns live under a workspace directory; traces may be in sibling folders
+    # but cannot escape that workspace.
+    campaign["_root"] = str(source.parent.parent.resolve())
     return campaign
 
 
 def run_campaign(campaign: dict) -> dict:
-    root = Path(campaign["_root"])
+    root = Path(campaign["_root"]).resolve()
     results = []
     for case in campaign["cases"]:
         trace_path = (root / case["trace"]).resolve()
-        # Prevent campaign paths escaping the campaign directory.
-        if root not in trace_path.parents:
-            raise ValueError(f"case {case['id']}: trace path escapes campaign directory")
+        if root != trace_path and root not in trace_path.parents:
+            raise ValueError(f"case {case['id']}: trace path escapes campaign workspace")
         findings = analyze(load_jsonl(trace_path))
         actual = sorted({finding.rule_id for finding in findings})
         expected = sorted(case.get("expected_rules", []))
