@@ -28,10 +28,10 @@ replaying uncertain commands or exposing credentials.
    independently retained owner public key. Record the key fingerprint and
    bundle hash in the incident ticket.
 3. **Contain:** use the existing owner-authorized gateway controls to revoke
-   pending action approvals. If full NUC isolation is required, stop the
-   relevant UMBRA executor through the owner's local Windows administration
-   session. The current gateway code blocks new job claims for a node marked
-   revoked, but does not forcibly terminate an already running process.
+   pending action approvals, disable the affected capability, and invoke
+   nuc_agent_isolate for scheduler-level NUC quarantine. If a job is already
+   running, stop the relevant UMBRA executor through the owner's local Windows
+   administration session; gateway quarantine does not kill an active process.
 4. **Restore staging:** restore workspace and journal copies into an isolated
    staging location. Do not restore tokens, private keys, or secrets from
    ordinary file backups; reprovision them from their approved secret stores.
