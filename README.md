@@ -27,6 +27,7 @@ Requires Python 3.11+.
 
 ## CLI
 
+    nightfall hunt ./authorized-traces --out ./hunt-run-001 --max-files 500
     nightfall validate examples/traces/agent_boundary_violation.jsonl
     nightfall analyze examples/traces/agent_boundary_violation.jsonl --format json
     nightfall campaign examples/campaigns/core-regression.json
