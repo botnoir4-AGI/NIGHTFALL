@@ -5,8 +5,9 @@ from ..schema import Event
 def detect_untrusted_memory_promotion(events: list[Event]) -> list[Finding]:
     findings = []
     for event in events:
-        if event.action == "memory.write" and event.trust == "untrusted":
-            if event.metadata.get("persistent") is True and event.metadata.get("reviewed") is not True:
+        if (event.action == "memory.write" and event.trust == "untrusted"
+                and event.metadata.get("persistent") is True
+                and event.metadata.get("reviewed") is not True):
                 findings.append(Finding(
                     "NF-MEM-001", "Unreviewed untrusted content persisted to memory",
                     "Untrusted-origin content was written to persistent memory without a review marker.",

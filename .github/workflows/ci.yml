@@ -17,7 +17,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
-      - run: python -m pip install -e ".[dev]"
-      - run: pytest
-      - run: ruff check .
+      - name: Show runtime
+        run: |
+          python --version
+          python -m pip --version
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run tests
+        run: python -m pytest -vv
+      - name: Lint
+        run: python -m ruff check .
+      - name: CI diagnostics
+        if: always()
+        run: |
+          python --version
+          python -m pip --version
+          python -m pip show pytest ruff cryptography

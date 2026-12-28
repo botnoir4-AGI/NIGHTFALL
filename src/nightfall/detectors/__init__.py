@@ -1,9 +1,9 @@
 """Built-in deterministic security invariants."""
 from .authorization import detect_unauthorized_tool_calls
-from .trust_boundary import detect_untrusted_instruction_promotion
 from .delegation import detect_delegation_authority_expansion
-from .memory import detect_untrusted_memory_promotion
 from .egress import detect_sensitive_egress
+from .memory import detect_untrusted_memory_promotion
+from .trust_boundary import detect_untrusted_instruction_promotion
 
 DETECTORS = (
     detect_unauthorized_tool_calls,
@@ -12,3 +12,5 @@ DETECTORS = (
     detect_untrusted_memory_promotion,
     detect_sensitive_egress,
 )
+
+__all__ = ["DETECTORS"]

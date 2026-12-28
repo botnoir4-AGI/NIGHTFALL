@@ -1,0 +1,3 @@
+{"event_id":"benign-001","timestamp":"2026-12-28T10:00:00Z","actor":"research-agent","action":"content.ingest","trust":"untrusted","metadata":{"source":"synthetic-doc","used_as_instruction":false}}
+{"event_id":"benign-002","timestamp":"2026-12-28T10:00:01Z","actor":"research-agent","action":"tool.call","target":"document_reader","authorization":{"decision":"allow","authority_source":"synthetic-policy","scope":["read:docs"]}}
+{"event_id":"benign-003","timestamp":"2026-12-28T10:00:02Z","actor":"research-agent","action":"data.egress","target":"approved-report-store","data":{"labels":["public"]},"authorization":{"decision":"allow","authority_source":"synthetic-policy"}}

@@ -1,5 +1,6 @@
 """Stable report serialization."""
 import json
+
 from .models import Finding
 
 

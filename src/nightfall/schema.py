@@ -22,13 +22,13 @@ class Event:
     line: int = 0
 
     @classmethod
-    def from_dict(cls, raw: dict[str, Any], line: int = 0) -> "Event":
+    def from_dict(cls, raw: dict[str, Any], line: int = 0) -> Event:
         required = ("event_id", "timestamp", "actor", "action")
         missing = [key for key in required if not raw.get(key)]
         if missing:
             raise ValueError(f"missing required field(s): {', '.join(missing)}")
         try:
-            datetime.fromisoformat(str(raw["timestamp"]).replace("Z", "+00:00"))
+            datetime.fromisoformat(str(raw["timestamp"]))
         except ValueError as exc:
             raise ValueError("timestamp must be ISO-8601") from exc
         trust = raw.get("trust", "unknown")
@@ -61,12 +61,12 @@ def load_jsonl(path: str | Path) -> list[Event]:
             try:
                 raw = json.loads(line)
                 if not isinstance(raw, dict):
-                    raise ValueError("each JSONL line must be an object")
+                    raise TypeError("each JSONL line must be an object")
                 event = Event.from_dict(raw, line_no)
                 if event.event_id in seen:
                     raise ValueError(f"duplicate event_id: {event.event_id}")
                 seen.add(event.event_id)
                 events.append(event)
-            except (json.JSONDecodeError, ValueError) as exc:
+            except (json.JSONDecodeError, ValueError, TypeError) as exc:
                 raise ValueError(f"line {line_no}: {exc}") from exc
     return events

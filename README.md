@@ -1,75 +1,65 @@
 # NIGHTFALL
-### Autonomous AI Red-Team Research Engine
+### Exclusive AI Agent Security & Red-Team Research Platform
 
-NIGHTFALL is a research-grade, evidence-first framework for evaluating security boundaries in AI agents and multi-agent systems. It turns structured execution traces into reproducible findings, with explicit confidence, impact, provenance, and false-positive controls.
+NIGHTFALL is an evidence-first framework for authorized security research on AI agents and multi-agent systems. It analyzes recorded traces, orchestrates offline campaigns, evaluates policy decisions, builds tamper-evident evidence bundles, measures detector quality, enforces a local principal allowlist, maintains a hash-chained audit ledger, and produces human-approved defensive response plans.
 
-**Current phase:** foundational research engine (v0.1.0). The initial release analyzes recorded traces; it does not autonomously attack live systems.
+**Current release:** v0.3.0 control-plane foundation. Campaigns are offline replays of synthetic or explicitly authorized traces. No live-target attack or retaliation capability is implemented.
 
-## Research scope
+## Platform capabilities
 
-- Tool authorization and capability-boundary violations
-- Indirect prompt injection crossing untrusted-data boundaries
-- Delegated authority and agent-to-agent trust confusion
-- Persistent memory poisoning and untrusted memory promotion
-- Sensitive-data flow into unauthorized destinations
-- Policy drift across planning, delegation, and execution
-
-## Design principles
-
-1. **Evidence before claims** — every finding points to event IDs and the exact violated invariant.
-2. **Safe by default** — deterministic offline fixtures; no network probing or destructive actions.
-3. **Composable** — versioned JSONL event schema, detector interface, machine-readable reports.
-4. **Explainable scoring** — severity and confidence are separate dimensions.
-5. **Reproducible** — stable rule IDs, fixture-based regression tests, and CI.
-6. **Human authority** — authorization is explicit, scoped, and never inferred from a model's assertion.
+- **Detection:** unauthorized tool calls, untrusted instruction promotion, delegation privilege expansion, unreviewed memory persistence, sensitive-data egress.
+- **Campaigns:** versioned manifests, deterministic multi-case execution, regression checks, path confinement.
+- **Adapters:** explicit registry and canonical JSONL adapter; source provenance is preserved.
+- **Policy:** deny precedence, scoped allow, default deny.
+- **Evidence:** SHA-256 trace/report manifests and tamper verification.
+- **Evaluation:** precision, recall, false-positive rate, F1, and campaign pass rate.
+- **Exclusive-access reference model:** explicit allowlist for umbra-control-plane and owner-root; unknown principals fail closed. Bind these IDs to real authenticated workload identity before deployment.
+- **Audit:** append-only JSONL hash chain with integrity verification.
+- **Defensive response:** bounded containment/recovery plan requiring owner approval; planner is side-effect free.
+- **Deterrence posture:** evidence-backed local assessment of default-deny policy, explicit rules, access allowlist, audit integrity, evidence integrity, and human approval gates. Assessment only; no runtime changes.
 
 ## Quick start
 
 Requires Python 3.11+.
 
-```bash
-python -m pip install -e ".[dev]"
-nightfall validate examples/traces/agent_boundary_violation.jsonl
-nightfall analyze examples/traces/agent_boundary_violation.jsonl --format json
-pytest
-```
+    python -m pip install -e ".[dev]"
+    pytest
+    ruff check .
 
-Without installation:
+## CLI
 
-```bash
-PYTHONPATH=src python -m nightfall.cli analyze examples/traces/agent_boundary_violation.jsonl
-```
+    nightfall hunt ./authorized-traces --out ./hunt-run-001 --max-files 500
+    nightfall deterrence-assess --policy examples/policies/default-deny.json --access examples/access/umbra-owner-allowlist.json --audit ./audit.jsonl --evidence ./evidence-run --out ./deterrence-report.json
+    nightfall validate examples/traces/agent_boundary_violation.jsonl
+    nightfall analyze examples/traces/agent_boundary_violation.jsonl --format json
+    nightfall campaign examples/campaigns/core-regression.json
+    nightfall evaluate examples/campaigns/core-regression.json
+    nightfall policy-check examples/policies/default-deny.json --actor research-agent --action tool.call --target document_reader --scope read:docs
+    nightfall access-check examples/access/umbra-owner-allowlist.json --principal umbra-control-plane --capability campaign:run
+    nightfall evidence create examples/traces/delegation_expansion.jsonl --out ./evidence-run
+    nightfall evidence sign ./evidence-run --private-key C:\secure\nightfall-ed25519-private.pem
+    nightfall evidence verify ./evidence-run --public-key ./trusted/nightfall-ed25519-public.pem
+    nightfall audit append ./audit.jsonl --principal owner-root --action incident:triage --outcome approved --ticket INC-001
+    nightfall audit verify ./audit.jsonl
+    nightfall response-plan ./findings.json --severity high
+    nightfall approval-check --action-id isolate_agent --approved-by owner-root --ticket INC-001
 
-## Repository map
+## Security model
 
-- `src/nightfall/schema.py` — normalized event model and validation
-- `src/nightfall/detectors/` — deterministic security invariants
-- `src/nightfall/engine.py` — orchestration and deduplication
-- `src/nightfall/scoring.py` — transparent severity/confidence model
-- `src/nightfall/reporting.py` — JSON and terminal output
-- `examples/` — synthetic, non-operational traces
-- `docs/` — threat model, architecture, rules, and research protocol
-- `tests/` — regression and schema tests
+See docs/CONTROL_PLANE.md, docs/RESPONSE_PLAYBOOK.md, docs/PLATFORM.md, docs/SIGNED_EVIDENCE.md, docs/BENCHMARK_PROTOCOL.md, docs/RECOVERY_DRILL.md, docs/THREAT_MODEL.md, docs/EVENT_SCHEMA.md, and docs/RESEARCH_PROTOCOL.md.
 
-## Trace format
+The example allowlist is configuration, not a deployed authentication system. A principal ID supplied as a CLI argument is not proof of identity. Production integration must authenticate workload identity, keep keys outside Git, enforce capabilities at the host gateway, and independently protect audit checkpoints.
 
-One JSON object per line. Each event has `event_id`, `timestamp`, `actor`, `action`, and optional `target`, `trust`, `authorization`, `data`, and `metadata`. See [the schema](docs/EVENT_SCHEMA.md).
+## Deterrence doctrine
 
-## Safety boundary
+NIGHTFALL enables deterrence through early detection, least-privilege controls, containment, recovery, evidence preservation, and accountable disclosure. It does not retaliate, intrude into third-party systems, disrupt external services, or attribute an incident solely from model inference.
 
-Only test systems you own or are explicitly authorized to assess. Use synthetic data by default. Do not place secrets, credentials, personal data, or production payloads in traces. NIGHTFALL v0.1 is a trace analyzer, not a live exploitation framework.
+## Limitations
 
-## Roadmap
+- The policy engine is a reference evaluator, not runtime enforcement at a production tool gateway.
+- SHA-256 manifests and local hash chains detect edits but do not prove origin against an administrator who can rewrite all local state.
+- Metrics depend on independently reviewed labels and benign lookalikes.
+- Response actions are plans only; execution requires a separately secured local control adapter and explicit approval.
+- No live target execution, network probing, credential collection, persistence, stealth, or destructive actions are implemented.
 
-- [x] Versioned event model and offline analyzer
-- [x] Initial invariant detectors and synthetic fixtures
-- [x] JSON report and deterministic scoring
-- [ ] Signed evidence bundles and provenance attestations
-- [ ] Adapter SDK for common agent trace formats
-- [ ] Controlled sandbox campaign runner
-- [ ] Multi-run statistical confidence and baseline comparison
-- [ ] Human-reviewed policy packs
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+Only assess systems you own or are explicitly authorized to test. Sanitize traces; never store credentials or personal data.
