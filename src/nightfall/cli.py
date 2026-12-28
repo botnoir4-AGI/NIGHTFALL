@@ -6,6 +6,7 @@ from .access import AccessController
 from .audit import AuditLedger
 from .campaign import load_campaign, run_campaign
 from .engine import analyze
+from .hunt import hunt_directory
 from .evaluation import evaluate_campaign
 from .evidence import create_bundle, verify_bundle
 from .policy import PolicyEngine
@@ -27,6 +28,11 @@ def build_parser() -> argparse.ArgumentParser:
         cmd = sub.add_parser(name)
         cmd.add_argument("manifest", help="campaign JSON manifest")
         cmd.add_argument("--format", choices=("text", "json"), default="json")
+    hunt = sub.add_parser("hunt", help="proactively scan a local directory of authorized JSONL traces")
+    hunt.add_argument("source", help="local trace workspace")
+    hunt.add_argument("--out", required=True, help="new output directory, outside source")
+    hunt.add_argument("--max-files", type=int, default=500)
+    hunt.add_argument("--no-recursive", action="store_true")
     policy = sub.add_parser("policy-check")
     policy.add_argument("policy")
     policy.add_argument("--actor", required=True)
@@ -72,6 +78,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     try:
+        if args.command == "hunt":
+            result = hunt_directory(args.source, args.out, recursive=not args.no_recursive,
+                                    max_files=args.max_files)
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 1 if result["errors"] else 0
         if args.command in ("validate", "analyze"):
             events = load_jsonl(args.trace)
             if args.command == "validate":
