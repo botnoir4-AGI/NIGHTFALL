@@ -43,7 +43,7 @@ Requires Python 3.11+.
 
 ## Security model
 
-See docs/CONTROL_PLANE.md, docs/RESPONSE_PLAYBOOK.md, docs/PLATFORM.md, docs/SIGNED_EVIDENCE.md, docs/BENCHMARK_PROTOCOL.md, docs/THREAT_MODEL.md, docs/EVENT_SCHEMA.md, and docs/RESEARCH_PROTOCOL.md.
+See docs/CONTROL_PLANE.md, docs/RESPONSE_PLAYBOOK.md, docs/PLATFORM.md, docs/SIGNED_EVIDENCE.md, docs/BENCHMARK_PROTOCOL.md, docs/RECOVERY_DRILL.md, docs/THREAT_MODEL.md, docs/EVENT_SCHEMA.md, and docs/RESEARCH_PROTOCOL.md.
 
 The example allowlist is configuration, not a deployed authentication system. A principal ID supplied as a CLI argument is not proof of identity. Production integration must authenticate workload identity, keep keys outside Git, enforce capabilities at the host gateway, and independently protect audit checkpoints.
 
