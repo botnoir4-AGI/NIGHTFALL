@@ -1,0 +1,20 @@
+{
+  "authority_source": "nightfall-example-policy",
+  "rules": [
+    {
+      "id": "ALLOW-READ-DOCS",
+      "effect": "allow",
+      "actor": "research-agent",
+      "action": "tool.call",
+      "target": "document_reader",
+      "scopes": ["read:docs"]
+    },
+    {
+      "id": "DENY-SECRET-EXPORT",
+      "effect": "deny",
+      "actor": "*",
+      "action": "data.egress",
+      "target": "*"
+    }
+  ]
+}
