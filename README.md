@@ -34,7 +34,8 @@ Requires Python 3.11+.
     nightfall policy-check examples/policies/default-deny.json --actor research-agent --action tool.call --target document_reader --scope read:docs
     nightfall access-check examples/access/umbra-owner-allowlist.json --principal umbra-control-plane --capability campaign:run
     nightfall evidence create examples/traces/delegation_expansion.jsonl --out ./evidence-run
-    nightfall evidence verify ./evidence-run
+    nightfall evidence sign ./evidence-run --private-key C:\\secure\\nightfall-ed25519-private.pem
+    nightfall evidence verify ./evidence-run --public-key ./trusted/nightfall-ed25519-public.pem
     nightfall audit append ./audit.jsonl --principal owner-root --action incident:triage --outcome approved --ticket INC-001
     nightfall audit verify ./audit.jsonl
     nightfall response-plan ./findings.json --severity high
@@ -42,7 +43,7 @@ Requires Python 3.11+.
 
 ## Security model
 
-See docs/CONTROL_PLANE.md, docs/RESPONSE_PLAYBOOK.md, docs/PLATFORM.md, docs/THREAT_MODEL.md, docs/EVENT_SCHEMA.md, and docs/RESEARCH_PROTOCOL.md.
+See docs/CONTROL_PLANE.md, docs/RESPONSE_PLAYBOOK.md, docs/PLATFORM.md, docs/SIGNED_EVIDENCE.md, docs/BENCHMARK_PROTOCOL.md, docs/THREAT_MODEL.md, docs/EVENT_SCHEMA.md, and docs/RESEARCH_PROTOCOL.md.
 
 The example allowlist is configuration, not a deployed authentication system. A principal ID supplied as a CLI argument is not proof of identity. Production integration must authenticate workload identity, keep keys outside Git, enforce capabilities at the host gateway, and independently protect audit checkpoints.
 
