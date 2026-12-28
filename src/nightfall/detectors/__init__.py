@@ -12,3 +12,5 @@ DETECTORS = (
     detect_untrusted_memory_promotion,
     detect_sensitive_egress,
 )
+
+__all__ = ["DETECTORS"]
