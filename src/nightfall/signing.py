@@ -37,6 +37,10 @@ def _key_id(public_key: Ed25519PublicKey) -> str:
 def sign_bundle(directory: str | Path, private_key_path: str | Path) -> dict:
     """Sign the current manifest. The PEM key is read only; it is never copied."""
     root = Path(directory).resolve()
+    from .evidence import verify_bundle
+    integrity = verify_bundle(root)
+    if not integrity["valid"]:
+        raise ValueError("cannot sign an invalid evidence bundle")
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(manifest, dict) or manifest.get("format") != "nightfall-evidence-v1":
