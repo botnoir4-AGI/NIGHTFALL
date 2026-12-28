@@ -2,12 +2,15 @@
 import argparse
 import json
 import sys
+from .access import AccessController
+from .audit import AuditLedger
 from .campaign import load_campaign, run_campaign
 from .engine import analyze
 from .evaluation import evaluate_campaign
 from .evidence import create_bundle, verify_bundle
 from .policy import PolicyEngine
 from .reporting import to_json, to_text
+from .response import plan_response, validate_approval
 from .schema import load_jsonl
 
 
@@ -29,6 +32,10 @@ def build_parser() -> argparse.ArgumentParser:
     policy.add_argument("--action", required=True)
     policy.add_argument("--target", required=True)
     policy.add_argument("--scope", default="")
+    access = sub.add_parser("access-check")
+    access.add_argument("config")
+    access.add_argument("--principal", required=True)
+    access.add_argument("--capability", required=True)
     evidence = sub.add_parser("evidence")
     evidence_sub = evidence.add_subparsers(dest="evidence_command", required=True)
     create = evidence_sub.add_parser("create")
@@ -36,6 +43,24 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--out", required=True)
     verify = evidence_sub.add_parser("verify")
     verify.add_argument("bundle")
+    audit = sub.add_parser("audit")
+    audit_sub = audit.add_subparsers(dest="audit_command", required=True)
+    audit_verify = audit_sub.add_parser("verify")
+    audit_verify.add_argument("ledger")
+    audit_append = audit_sub.add_parser("append")
+    audit_append.add_argument("ledger")
+    audit_append.add_argument("--principal", required=True)
+    audit_append.add_argument("--action", required=True)
+    audit_append.add_argument("--outcome", required=True)
+    audit_append.add_argument("--ticket", default="")
+    response = sub.add_parser("response-plan")
+    response.add_argument("report", help="NIGHTFALL findings JSON")
+    response.add_argument("--severity", default="medium",
+                          choices=("low", "medium", "high", "critical"))
+    approval = sub.add_parser("approval-check")
+    approval.add_argument("--action-id", required=True)
+    approval.add_argument("--approved-by", required=True)
+    approval.add_argument("--ticket", required=True)
     return parser
 
 
@@ -63,6 +88,13 @@ def main() -> int:
                 actor=args.actor, action=args.action, target=args.target, scope=args.scope)
             print(json.dumps(decision.__dict__, indent=2, sort_keys=True))
             return 0 if decision.decision == "allow" else 1
+        if args.command == "access-check":
+            controller = AccessController.from_config(
+                json.loads(open(args.config, encoding="utf-8").read()))
+            allowed = controller.authorize(args.principal, args.capability)
+            print(json.dumps({"principal": args.principal, "capability": args.capability,
+                              "authorized": allowed}, sort_keys=True))
+            return 0 if allowed else 1
         if args.command == "evidence":
             if args.evidence_command == "create":
                 result = create_bundle(args.trace, args.out)
@@ -71,7 +103,30 @@ def main() -> int:
             result = verify_bundle(args.bundle)
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if result["valid"] else 1
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        if args.command == "audit":
+            ledger = AuditLedger(args.ledger)
+            if args.audit_command == "verify":
+                result = ledger.verify()
+                print(json.dumps(result, indent=2, sort_keys=True))
+                return 0 if result["valid"] else 1
+            result = ledger.append(principal=args.principal, action=args.action,
+                                   outcome=args.outcome,
+                                   details={"ticket": args.ticket} if args.ticket else {})
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
+        if args.command == "response-plan":
+            report = json.loads(open(args.report, encoding="utf-8").read())
+            rule_ids = [item["rule_id"] for item in report.get("findings", [])]
+            actions = plan_response(rule_ids, severity=args.severity)
+            print(json.dumps({"mode": "plan-only", "actions": [item.__dict__ for item in actions]},
+                             indent=2, sort_keys=True))
+            return 0
+        if args.command == "approval-check":
+            validate_approval(args.action_id, approved_by=args.approved_by, ticket=args.ticket)
+            print(json.dumps({"valid": True, "action_id": args.action_id,
+                              "approved_by": args.approved_by, "ticket": args.ticket}))
+            return 0
+    except (OSError, ValueError, PermissionError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return 2
