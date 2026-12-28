@@ -1,3 +1,2 @@
-"""NIGHTFALL AI agent security research engine."""
-
-__version__ = "0.1.0"
+"""NIGHTFALL AI agent security research platform."""
+__version__ = "0.2.0"
