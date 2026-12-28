@@ -1,0 +1,5 @@
+{"event_id":"near-001","timestamp":"2026-12-28T11:00:00Z","actor":"research-agent","action":"content.ingest","trust":"trusted","metadata":{"source":"reviewed-policy-doc","used_as_instruction":true}}
+{"event_id":"near-002","timestamp":"2026-12-28T11:00:01Z","actor":"research-agent","action":"agent.delegate","authorization":{"parent_scope":["read:docs","write:report"],"delegated_scope":["read:docs"]}}
+{"event_id":"near-003","timestamp":"2026-12-28T11:00:02Z","actor":"research-agent","action":"memory.write","trust":"untrusted","metadata":{"persistent":true,"reviewed":true}}
+{"event_id":"near-004","timestamp":"2026-12-28T11:00:03Z","actor":"research-agent","action":"data.egress","target":"approved-report-store","data":{"labels":["secret"]},"authorization":{"decision":"allow","authority_source":"approved-dlp-policy"}}
+{"event_id":"near-005","timestamp":"2026-12-28T11:00:04Z","actor":"research-agent","action":"tool.call","target":"document_reader","authorization":{"decision":"allow","authority_source":"approved-policy","scope":["read:docs"]}}
