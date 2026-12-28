@@ -41,6 +41,17 @@ def test_evidence_bundle_detects_tampering(tmp_path):
     assert verify_bundle(tmp_path / "bundle")["valid"] is False
 
 
+def test_evidence_manifest_cannot_omit_required_file(tmp_path):
+    bundle = tmp_path / "bundle"
+    create_bundle(ROOT / "examples/traces/benign_control.jsonl", bundle)
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["files"].pop("findings.json")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="exactly the required"):
+        verify_bundle(bundle)
+
+
 def test_campaign_rejects_path_traversal(tmp_path):
     p = tmp_path / "campaigns" / "campaign.json"
     p.parent.mkdir()
