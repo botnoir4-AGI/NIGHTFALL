@@ -16,6 +16,7 @@ NIGHTFALL is an evidence-first framework for authorized security research on AI 
 - **Exclusive-access reference model:** explicit allowlist for umbra-control-plane and owner-root; unknown principals fail closed. Bind these IDs to real authenticated workload identity before deployment.
 - **Audit:** append-only JSONL hash chain with integrity verification.
 - **Defensive response:** bounded containment/recovery plan requiring owner approval; planner is side-effect free.
+- **Deterrence posture:** evidence-backed local assessment of default-deny policy, explicit rules, access allowlist, audit integrity, evidence integrity, and human approval gates. Assessment only; no runtime changes.
 
 ## Quick start
 
@@ -28,6 +29,7 @@ Requires Python 3.11+.
 ## CLI
 
     nightfall hunt ./authorized-traces --out ./hunt-run-001 --max-files 500
+    nightfall deterrence-assess --policy examples/policies/default-deny.json --access examples/access/umbra-owner-allowlist.json --audit ./audit.jsonl --evidence ./evidence-run --out ./deterrence-report.json
     nightfall validate examples/traces/agent_boundary_violation.jsonl
     nightfall analyze examples/traces/agent_boundary_violation.jsonl --format json
     nightfall campaign examples/campaigns/core-regression.json

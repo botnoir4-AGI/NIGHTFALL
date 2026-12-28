@@ -7,6 +7,7 @@ from pathlib import Path
 from .access import AccessController
 from .audit import AuditLedger
 from .campaign import load_campaign, run_campaign
+from .deterrence import assess_deterrence
 from .engine import analyze
 from .evaluation import evaluate_campaign
 from .evidence import create_bundle, verify_bundle
@@ -35,6 +36,15 @@ def build_parser() -> argparse.ArgumentParser:
     hunt.add_argument("--out", required=True, help="new output directory, outside source")
     hunt.add_argument("--max-files", type=int, default=500)
     hunt.add_argument("--no-recursive", action="store_true")
+    deterrence = sub.add_parser(
+        "deterrence-assess",
+        help="assess local policy, access, audit, evidence, and approval controls",
+    )
+    deterrence.add_argument("--policy", required=True)
+    deterrence.add_argument("--access", required=True)
+    deterrence.add_argument("--audit", required=True)
+    deterrence.add_argument("--evidence", required=True)
+    deterrence.add_argument("--out", required=True)
     policy = sub.add_parser("policy-check")
     policy.add_argument("policy")
     policy.add_argument("--actor", required=True)
@@ -85,6 +95,16 @@ def main() -> int:
                                     max_files=args.max_files)
             print(json.dumps(result, indent=2, sort_keys=True))
             return 1 if result["errors"] else 0
+        if args.command == "deterrence-assess":
+            result = assess_deterrence(
+                policy_path=args.policy,
+                access_path=args.access,
+                audit_path=args.audit,
+                evidence_path=args.evidence,
+                output_path=args.out,
+            )
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0 if result["summary"]["failed"] == 0 else 1
         if args.command in ("validate", "analyze"):
             events = load_jsonl(args.trace)
             if args.command == "validate":
