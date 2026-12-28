@@ -12,7 +12,7 @@ ROOT = Path(__file__).parents[1]
 def test_campaign_regression_corpus():
     campaign = load_campaign(ROOT / "examples/campaigns/core-regression.json")
     result = run_campaign(campaign)
-    assert result["case_count"] == 3
+    assert result["case_count"] == 4
     assert result["failed"] == 0
     assert {item["adapter"] for item in result["results"]} == {"nightfall-jsonl"}
 
