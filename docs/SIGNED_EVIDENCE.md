@@ -10,7 +10,7 @@ against a separately supplied public key.
 - Keep private keys outside Git and outside evidence bundles.
 - Prefer an OS-protected or hardware-backed key store.
 - Export only the public key to the independent verifier.
-- Do not place private-key passwords in command arguments or repository files.
+- Do not place private-key passwords in command arguments or repository files. For encrypted PEM keys, provide NIGHTFALL_SIGNING_KEY_PASSWORD through the process secret store.
 - Rotate keys by publishing a new trusted public key and retaining old public
   keys for historical verification.
 - A valid signature proves possession of the corresponding private key; it
