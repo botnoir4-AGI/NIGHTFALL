@@ -12,6 +12,7 @@ from .policy import PolicyEngine
 from .reporting import to_json, to_text
 from .response import plan_response, validate_approval
 from .schema import load_jsonl
+from .signing import sign_bundle, verify_bundle_signature
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,8 +42,12 @@ def build_parser() -> argparse.ArgumentParser:
     create = evidence_sub.add_parser("create")
     create.add_argument("trace")
     create.add_argument("--out", required=True)
+    sign = evidence_sub.add_parser("sign")
+    sign.add_argument("bundle")
+    sign.add_argument("--private-key", required=True, help="Ed25519 PEM private key outside the repository")
     verify = evidence_sub.add_parser("verify")
     verify.add_argument("bundle")
+    verify.add_argument("--public-key", help="Trusted Ed25519 PEM public key for origin verification")
     audit = sub.add_parser("audit")
     audit_sub = audit.add_subparsers(dest="audit_command", required=True)
     audit_verify = audit_sub.add_parser("verify")
@@ -100,7 +105,16 @@ def main() -> int:
                 result = create_bundle(args.trace, args.out)
                 print(json.dumps(result, indent=2, sort_keys=True))
                 return 0
-            result = verify_bundle(args.bundle)
+            if args.evidence_command == "sign":
+                result = sign_bundle(args.bundle, args.private_key)
+                print(json.dumps(result, indent=2, sort_keys=True))
+                return 0
+            if args.public_key:
+                result = verify_bundle_signature(args.bundle, args.public_key)
+            else:
+                result = verify_bundle(args.bundle)
+                result["signature_checked"] = False
+                result["note"] = "hash integrity only; origin signature was not verified"
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if result["valid"] else 1
         if args.command == "audit":
