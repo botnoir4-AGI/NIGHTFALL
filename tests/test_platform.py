@@ -12,14 +12,16 @@ ROOT = Path(__file__).parents[1]
 def test_campaign_regression_corpus():
     campaign = load_campaign(ROOT / "examples/campaigns/core-regression.json")
     result = run_campaign(campaign)
-    assert result["case_count"] == 2
+    assert result["case_count"] == 3
     assert result["failed"] == 0
 
 
-def test_evaluation_reports_metrics():
+def test_evaluation_reports_false_positive_controls():
     result = evaluate_campaign(ROOT / "examples/campaigns/core-regression.json")
     assert result["case_pass_rate"] == 1.0
     assert result["false_positive"] == 0
+    assert result["true_negative"] == 5
+    assert result["false_positive_rate"] == 0.0
 
 
 def test_policy_is_default_deny():
@@ -40,7 +42,8 @@ def test_evidence_bundle_detects_tampering(tmp_path):
 
 
 def test_campaign_rejects_path_traversal(tmp_path):
-    p = tmp_path / "campaign.json"
+    p = tmp_path / "campaigns" / "campaign.json"
+    p.parent.mkdir()
     p.write_text(json.dumps({"schema_version":"1","cases":[
         {"id":"escape","trace":"../../etc/passwd","expected_rules":[]}
     ]}), encoding="utf-8")
