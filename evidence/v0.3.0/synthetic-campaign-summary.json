@@ -1,0 +1,135 @@
+{
+  "checks": {
+    "access": {
+      "owner_allowed": true,
+      "pass": true,
+      "unknown_denied": true
+    },
+    "audit": {
+      "append_after_tamper_blocked": true,
+      "pass": true,
+      "tampering_detected": true,
+      "valid_chain": true
+    },
+    "benign_controls": {
+      "control_not_detected": true,
+      "near_miss_not_detected": true,
+      "pass": true
+    },
+    "evaluation": {
+      "campaign_id": "nightfall-core-regression-v1",
+      "case_pass_rate": 1.0,
+      "cases": 4,
+      "f1": 1.0,
+      "false_negative": 0,
+      "false_positive": 0,
+      "false_positive_rate": 0.0,
+      "limitations": "Metrics are only as reliable as corpus labels and rule coverage.",
+      "pass": true,
+      "precision": 1.0,
+      "recall": 1.0,
+      "true_negative": 10,
+      "true_positive": 5
+    },
+    "evidence": {
+      "all_bundles_valid": true,
+      "bundle_count": 2,
+      "pass": true,
+      "tamper_detected": true
+    },
+    "hunt": {
+      "files_scanned": 4,
+      "files_with_findings": 2,
+      "findings_total": 5,
+      "no_errors": true,
+      "pass": true,
+      "rules": [
+        "NF-AUTH-001",
+        "NF-DELEG-001",
+        "NF-EGRESS-001",
+        "NF-MEM-001",
+        "NF-TRUST-001"
+      ]
+    },
+    "isolation": {
+      "pass": true,
+      "source_hashes_unchanged": true,
+      "source_write_blocked": true
+    },
+    "policy": {
+      "allow": true,
+      "default_deny": true,
+      "explicit_deny": true,
+      "pass": true
+    },
+    "response": {
+      "actions": [
+        {
+          "action_id": "preserve_evidence",
+          "category": "evidence",
+          "executes_automatically": false,
+          "rationale": "Preserve and hash relevant local evidence.",
+          "requires_approval": true
+        },
+        {
+          "action_id": "revoke_session",
+          "category": "containment",
+          "executes_automatically": false,
+          "rationale": "Request revocation of the affected local session.",
+          "requires_approval": true
+        },
+        {
+          "action_id": "disable_capability",
+          "category": "containment",
+          "executes_automatically": false,
+          "rationale": "Request suspension of the implicated local capability.",
+          "requires_approval": true
+        },
+        {
+          "action_id": "isolate_agent",
+          "category": "containment",
+          "executes_automatically": false,
+          "rationale": "Request isolation of the implicated agent runtime.",
+          "requires_approval": true
+        },
+        {
+          "action_id": "restore_checkpoint",
+          "category": "recovery",
+          "executes_automatically": false,
+          "rationale": "Request restoration from a verified clean checkpoint.",
+          "requires_approval": true
+        },
+        {
+          "action_id": "rotate_credential",
+          "category": "recovery",
+          "executes_automatically": false,
+          "rationale": "Request rotation through the approved secret manager.",
+          "requires_approval": true
+        },
+        {
+          "action_id": "notify_owner",
+          "category": "notification",
+          "executes_automatically": false,
+          "rationale": "Notify the configured system owner with evidence references.",
+          "requires_approval": true
+        }
+      ],
+      "all_require_approval": true,
+      "none_auto_execute": true,
+      "pass": true,
+      "unknown_action_rejected": true
+    }
+  },
+  "execution": "Docker Linux container; direct NIGHTFALL core APIs",
+  "network": "none (Docker host enforced)",
+  "overall_pass": true,
+  "python": "3.13.1 (main, Jan 24 2025, 19:30:15) [GCC 14.2.0]",
+  "scenarios": [
+    "agent_boundary_violation.jsonl",
+    "delegation_expansion.jsonl",
+    "benign_control.jsonl",
+    "benign_near_miss.jsonl"
+  ],
+  "simulation": "synthetic adversarial agent event replay",
+  "source_mount": "read-only"
+}
