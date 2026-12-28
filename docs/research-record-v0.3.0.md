@@ -348,7 +348,7 @@ NIGHTFALL is developed as part of the UMBRA ecosystem, an experimental initiativ
 
 ## Suggested Citation
 
-NIGHTFALL Research. (2026). *NIGHTFALL: Toward Provable Defensive Intelligence for Autonomous AI Agents — A Framework for Authorization-Bound Agency, Evidence Integrity, and Controlled Response* (Experimental Research Record, version 0.3.0). Zenodo. DOI: ZENODO_DOI_PLACEHOLDER
+NIGHTFALL Research. (2026). *NIGHTFALL: Toward Provable Defensive Intelligence for Autonomous AI Agents — A Framework for Authorization-Bound Agency, Evidence Integrity, and Controlled Response* (Experimental Research Record, version 0.3.0). Zenodo. DOI: 10.5281/zenodo.25723259
 
 ## Zenodo Deposit Checklist
 
