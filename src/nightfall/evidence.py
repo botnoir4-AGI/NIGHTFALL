@@ -8,6 +8,8 @@ from .reporting import to_json
 from .schema import load_jsonl
 from .engine import analyze
 
+REQUIRED_FILES = {"trace.jsonl", "findings.json"}
+
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -44,11 +46,14 @@ def verify_bundle(directory: str | Path) -> dict:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("format") != "nightfall-evidence-v1":
         raise ValueError("unsupported evidence manifest format")
+    files = manifest.get("files")
+    if not isinstance(files, dict) or set(files) != REQUIRED_FILES:
+        raise ValueError("evidence manifest must contain exactly the required files")
     checks = {}
-    for name, expected in manifest.get("files", {}).items():
+    for name, expected in files.items():
         candidate = (root / name).resolve()
         if root not in candidate.parents or not candidate.is_file():
             checks[name] = False
         else:
             checks[name] = sha256_file(candidate) == expected
-    return {"valid": bool(checks) and all(checks.values()), "checks": checks}
+    return {"valid": all(checks.values()), "checks": checks}
