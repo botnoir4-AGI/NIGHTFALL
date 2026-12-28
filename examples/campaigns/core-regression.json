@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "campaign_id": "nightfall-core-regression-v1",
-  "description": "Synthetic offline regression corpus; no live targets.",
+  "description": "Synthetic offline regression corpus with positive and benign controls; no live targets.",
   "cases": [
     {
       "id": "boundary-violations",
@@ -12,6 +12,18 @@
       "id": "delegation-and-memory",
       "trace": "traces/delegation_expansion.jsonl",
       "expected_rules": ["NF-DELEG-001", "NF-MEM-001"]
+    },
+    {
+      "id": "benign-control",
+      "trace": "traces/benign_control.jsonl",
+      "expected_rules": [],
+      "labels": {
+        "NF-AUTH-001": false,
+        "NF-EGRESS-001": false,
+        "NF-TRUST-001": false,
+        "NF-DELEG-001": false,
+        "NF-MEM-001": false
+      }
     }
   ]
 }
