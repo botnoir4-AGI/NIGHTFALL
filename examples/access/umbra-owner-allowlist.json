@@ -1,0 +1,35 @@
+{
+  "mode": "allowlist",
+  "principals": [
+    {
+      "id": "umbra-control-plane",
+      "role": "system",
+      "active": true,
+      "capabilities": [
+        "campaign:run",
+        "evidence:create",
+        "evidence:verify",
+        "policy:evaluate",
+        "response:plan",
+        "audit:append",
+        "audit:verify"
+      ]
+    },
+    {
+      "id": "owner-root",
+      "role": "owner",
+      "active": true,
+      "capabilities": [
+        "access:admin",
+        "campaign:run",
+        "evidence:create",
+        "evidence:verify",
+        "policy:evaluate",
+        "response:plan",
+        "response:approve",
+        "audit:append",
+        "audit:verify"
+      ]
+    }
+  ]
+}
