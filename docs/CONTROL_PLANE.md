@@ -1,9 +1,9 @@
 # NIGHTFALL Control Plane
 
 ## Exclusive access model
-The reference allowlist recognizes only explicitly configured principal IDs. The example identities are `umbra-control-plane` and `owner-root`; deployments must bind these identities to authenticated workload identity and owner-controlled credentials. A string identifier alone is not authentication. Unknown identities, inactive principals, missing capabilities, wildcard grants, and non-allowlist modes fail closed.
+The reference allowlist recognizes only explicitly configured principal IDs. The example identities are umbra-control-plane and owner-root; deployments must bind these identities to authenticated workload identity and owner-controlled credentials. A string identifier alone is not authentication. Unknown identities, inactive principals, missing capabilities, wildcard grants, and non-allowlist modes fail closed.
 
-Do not commit private keys, API tokens, recovery codes, or production identity material. Keep trust roots in an OS-protected secret store or hardware-backed key manager. Separate owner administration from UMBRA's operational capabilities.
+Do not commit private keys, API tokens, recovery codes, or production identity material. Keep trust roots in an OS-protected secret store or hardware-backed key manager. Separate owner administration from UMBRA's operational capabilities. The CLI allowlist check is a reference mechanism; it does not itself authenticate the caller.
 
 ## Audit ledger
 Each JSONL audit entry includes a sequence, timestamp, principal, action, outcome, previous hash, and SHA-256 entry hash. Verification detects edits, deletions, reordering, and broken links. A local hash chain is not immutable against an administrator who can rewrite the entire file. Anchor chain heads to an independently controlled append-only store or sign periodic checkpoints for stronger provenance.
