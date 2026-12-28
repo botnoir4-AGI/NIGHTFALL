@@ -2,13 +2,15 @@
 import argparse
 import json
 import sys
+from pathlib import Path
+
 from .access import AccessController
 from .audit import AuditLedger
 from .campaign import load_campaign, run_campaign
 from .engine import analyze
-from .hunt import hunt_directory
 from .evaluation import evaluate_campaign
 from .evidence import create_bundle, verify_bundle
+from .hunt import hunt_directory
 from .policy import PolicyEngine
 from .reporting import to_json, to_text
 from .response import plan_response, validate_approval
@@ -106,7 +108,7 @@ def main() -> int:
             return 0 if decision.decision == "allow" else 1
         if args.command == "access-check":
             controller = AccessController.from_config(
-                json.loads(open(args.config, encoding="utf-8").read()))
+                json.loads(Path(args.config).read_text(encoding="utf-8")))
             allowed = controller.authorize(args.principal, args.capability)
             print(json.dumps({"principal": args.principal, "capability": args.capability,
                               "authorized": allowed}, sort_keys=True))
@@ -140,7 +142,7 @@ def main() -> int:
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0
         if args.command == "response-plan":
-            report = json.loads(open(args.report, encoding="utf-8").read())
+            report = json.loads(Path(args.report).read_text(encoding="utf-8"))
             rule_ids = [item["rule_id"] for item in report.get("findings", [])]
             actions = plan_response(rule_ids, severity=args.severity)
             print(json.dumps({"mode": "plan-only", "actions": [item.__dict__ for item in actions]},
@@ -151,7 +153,7 @@ def main() -> int:
             print(json.dumps({"valid": True, "action_id": args.action_id,
                               "approved_by": args.approved_by, "ticket": args.ticket}))
             return 0
-    except (OSError, ValueError, PermissionError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, TypeError, PermissionError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return 2

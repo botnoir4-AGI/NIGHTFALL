@@ -5,8 +5,8 @@ secret management, or enforcement at the host runtime.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 
 @dataclass(frozen=True)
@@ -38,7 +38,7 @@ class AccessController:
             raise PermissionError(f"principal {principal_id!r} lacks capability {capability!r}")
 
     @classmethod
-    def from_config(cls, config: dict) -> "AccessController":
+    def from_config(cls, config: dict) -> AccessController:
         if config.get("mode") != "allowlist":
             raise ValueError("access mode must explicitly be 'allowlist'")
         entries = config.get("principals")

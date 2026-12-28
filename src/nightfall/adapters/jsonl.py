@@ -1,6 +1,7 @@
 """Canonical JSONL adapter."""
 import json
 from pathlib import Path
+
 from ..schema import Event
 
 
@@ -19,8 +20,8 @@ class JSONLAdapter:
             try:
                 value = json.loads(line)
                 if not isinstance(value, dict):
-                    raise ValueError("record must be a JSON object")
+                    raise TypeError("record must be a JSON object")
                 records.append(value)
-            except (json.JSONDecodeError, ValueError) as exc:
+            except (json.JSONDecodeError, ValueError, TypeError) as exc:
                 raise ValueError(f"line {line_no}: {exc}") from exc
         return self.convert(records)

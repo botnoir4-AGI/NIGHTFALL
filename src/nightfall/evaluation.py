@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 from .campaign import load_campaign, run_campaign
 
 

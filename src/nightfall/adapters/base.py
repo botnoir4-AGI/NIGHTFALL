@@ -1,6 +1,8 @@
 """Adapter contract for loading source traces into canonical events."""
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Protocol, Iterable, Any
+from typing import Any, Protocol
+
 from ..schema import Event
 
 

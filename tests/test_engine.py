@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from nightfall.engine import analyze
 from nightfall.schema import load_jsonl
 

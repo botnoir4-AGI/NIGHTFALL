@@ -1,4 +1,5 @@
 import pytest
+
 from nightfall.schema import Event
 
 

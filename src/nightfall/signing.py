@@ -52,7 +52,7 @@ def sign_bundle(directory: str | Path, private_key_path: str | Path) -> dict:
         password=os.environ.get("NIGHTFALL_SIGNING_KEY_PASSWORD", "").encode() or None
     )
     if not isinstance(key, Ed25519PrivateKey):
-        raise ValueError("signing key must be Ed25519")
+        raise TypeError("signing key must be Ed25519")
     public_key = key.public_key()
     signature = key.sign(_canonical(manifest))
     manifest["signature"] = {
@@ -86,7 +86,7 @@ def verify_bundle_signature(
                 "error": "unsupported_signature_algorithm"}
     key = serialization.load_pem_public_key(Path(public_key_path).read_bytes())
     if not isinstance(key, Ed25519PublicKey):
-        raise ValueError("verification key must be Ed25519")
+        raise TypeError("verification key must be Ed25519")
     if signature_block.get("key_id") != _key_id(key):
         return {"valid": False, "integrity": integrity, "signature": False,
                 "error": "signing_key_id_mismatch"}

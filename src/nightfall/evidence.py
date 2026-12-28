@@ -4,9 +4,10 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+
+from .engine import analyze
 from .reporting import to_json
 from .schema import load_jsonl
-from .engine import analyze
 
 REQUIRED_FILES = {"trace.jsonl", "findings.json"}
 

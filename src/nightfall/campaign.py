@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+
 from .adapters import default_registry
 from .engine import analyze
 
