@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +44,8 @@ def sign_bundle(directory: str | Path, private_key_path: str | Path) -> dict:
     if "signature" in manifest:
         raise ValueError("manifest is already signed; create a fresh bundle to re-sign")
     key = serialization.load_pem_private_key(
-        Path(private_key_path).read_bytes(), password=None
+        Path(private_key_path).read_bytes(),
+        password=os.environ.get("NIGHTFALL_SIGNING_KEY_PASSWORD", "").encode() or None
     )
     if not isinstance(key, Ed25519PrivateKey):
         raise ValueError("signing key must be Ed25519")
