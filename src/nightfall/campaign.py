@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from .adapters import default_registry
 from .engine import analyze
-from .schema import load_jsonl
 
 
 def load_campaign(path: str | Path) -> dict:
@@ -29,16 +29,20 @@ def load_campaign(path: str | Path) -> dict:
 
 def run_campaign(campaign: dict) -> dict:
     root = Path(campaign["_root"]).resolve()
+    registry = default_registry()
     results = []
     for case in campaign["cases"]:
         trace_path = (root / case["trace"]).resolve()
         if root != trace_path and root not in trace_path.parents:
             raise ValueError(f"case {case['id']}: trace path escapes campaign workspace")
-        findings = analyze(load_jsonl(trace_path))
+        adapter_name = case.get("adapter", "nightfall-jsonl")
+        adapter = registry.get(adapter_name)
+        events = adapter.load(trace_path)
+        findings = analyze(events)
         actual = sorted({finding.rule_id for finding in findings})
         expected = sorted(case.get("expected_rules", []))
         results.append({
-            "case_id": case["id"], "trace": case["trace"],
+            "case_id": case["id"], "trace": case["trace"], "adapter": adapter_name,
             "expected_rules": expected, "actual_rules": actual,
             "passed": actual == expected,
             "finding_count": len(findings),
