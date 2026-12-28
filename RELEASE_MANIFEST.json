@@ -1,0 +1,19 @@
+{
+  "repository": "botnoir4-AGI/NIGHTFALL",
+  "version": "0.3.0",
+  "tag": "v0.3.0",
+  "tested_source_commit": "3ccb43d91699476f8d53c87993877236ad72d590",
+  "source_branch": "feat/platform-v0.2",
+  "archive_filename": "nightfall-v0.3.0-source.tar.gz",
+  "license": "Apache-2.0",
+  "requires_python": ">=3.11",
+  "note": "Source code identical to tested baseline 3ccb43d; release adds LICENSE, CITATION.cff, RELEASE_MANIFEST.json and CI workflow updates only. Archive SHA-256 is published in the Zenodo record checksum manifest (SHA256SUMS.json).",
+  "evidence_artifacts_sha256": {
+    "experiment_report": "75bf20e84495630cb420c8a20376d425afd509fe1e23f73946ff5d5ca193d021",
+    "audit_ledger": "15a5bd0d4402ae4e9f6e67ddfe29550523f786df56cf32011e8cdb1f9e3a08ea",
+    "audit_chain_head": "2c043f504f543095c7f1fba2be01f633bba68e7dfc3d9509513ede50843a66f5",
+    "experiment_archive": "dcde0644bd26c65822a1676862ed7c2a2840f5101f9097538334ffdbe34f74de",
+    "synthetic_summary": "fd2c506e1f405502ef3defbd6da7c789b0c17f7cef752a5088fe4ed4642be5c3",
+    "synthetic_archive": "04567ffaecae857bc02632253f5ef025ff58dfe95245e3072fed931edaea7bcc"
+  }
+}

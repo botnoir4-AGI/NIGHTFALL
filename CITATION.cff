@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "NIGHTFALL: Toward Provable Defensive Intelligence for Autonomous AI Agents"
+type: software
+version: 0.3.0
+date-released: "2026-12-29"
+license: Apache-2.0
+repository-code: "https://github.com/botnoir4-AGI/NIGHTFALL"
+authors:
+  - family-names: Sopyan
+    given-names: Adiguna
+abstract: "An experimental defensive intelligence framework for authorization-bound agency, evidence integrity, and controlled response in autonomous AI agents."
+keywords:
+  - AI security
+  - agentic AI
+  - authorization
+  - evidence integrity
+  - prompt injection
