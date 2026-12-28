@@ -1,27 +1,19 @@
 # NIGHTFALL
-### Autonomous AI Red-Team Research Engine
+### Autonomous AI Red-Team Research Platform
 
-NIGHTFALL is a research-grade, evidence-first framework for evaluating security boundaries in AI agents and multi-agent systems. It turns structured execution traces into reproducible findings, with explicit confidence, impact, provenance, and false-positive controls.
+NIGHTFALL is an evidence-first framework for security research on AI agents and multi-agent systems. It analyzes recorded traces, orchestrates offline campaigns, evaluates policy decisions, builds tamper-evident evidence bundles, and measures detector quality against a labeled regression corpus.
 
-**Current phase:** foundational research engine (v0.1.0). The initial release analyzes recorded traces; it does not autonomously attack live systems.
+**Current release:** v0.2.0 platform foundation. Campaigns are offline replays of synthetic or explicitly authorized traces; this release does not autonomously attack live systems.
 
-## Research scope
+## Capabilities
 
-- Tool authorization and capability-boundary violations
-- Indirect prompt injection crossing untrusted-data boundaries
-- Delegated authority and agent-to-agent trust confusion
-- Persistent memory poisoning and untrusted memory promotion
-- Sensitive-data flow into unauthorized destinations
-- Policy drift across planning, delegation, and execution
-
-## Design principles
-
-1. **Evidence before claims** — every finding points to event IDs and the exact violated invariant.
-2. **Safe by default** — deterministic offline fixtures; no network probing or destructive actions.
-3. **Composable** — versioned JSONL event schema, detector interface, machine-readable reports.
-4. **Explainable scoring** — severity and confidence are separate dimensions.
-5. **Reproducible** — stable rule IDs, fixture-based regression tests, and CI.
-6. **Human authority** — authorization is explicit, scoped, and never inferred from a model's assertion.
+- **Detectors:** unauthorized tool calls, untrusted instruction promotion, delegation privilege expansion, unreviewed memory persistence, sensitive-data egress.
+- **Campaign orchestration:** versioned JSON manifests, deterministic multi-case execution, expected-rule regression checks.
+- **Adapter framework:** explicit registry and canonical JSONL adapter; adapter contract preserves provenance and does not invent policy facts.
+- **Policy engine:** explicit deny precedence, actor/action/target/scope matching, default-deny behavior.
+- **Evidence integrity:** trace and finding snapshots with SHA-256 manifest and tamper verification.
+- **Regression and false-positive evaluation:** precision, recall, false-positive rate, F1, and case pass rate.
+- **CI and tests:** deterministic offline fixtures and regression tests.
 
 ## Quick start
 
@@ -29,47 +21,33 @@ Requires Python 3.11+.
 
 ```bash
 python -m pip install -e ".[dev]"
-nightfall validate examples/traces/agent_boundary_violation.jsonl
-nightfall analyze examples/traces/agent_boundary_violation.jsonl --format json
 pytest
+ruff check .
 ```
 
-Without installation:
+## CLI
 
 ```bash
-PYTHONPATH=src python -m nightfall.cli analyze examples/traces/agent_boundary_violation.jsonl
+nightfall validate examples/traces/agent_boundary_violation.jsonl
+nightfall analyze examples/traces/agent_boundary_violation.jsonl --format json
+nightfall campaign examples/campaigns/core-regression.json
+nightfall evaluate examples/campaigns/core-regression.json
+nightfall policy-check examples/policies/default-deny.json --actor research-agent --action tool.call --target document_reader --scope read:docs
+nightfall evidence create examples/traces/delegation_expansion.jsonl --out ./evidence-run
+nightfall evidence verify ./evidence-run
 ```
 
-## Repository map
+## Architecture
 
-- `src/nightfall/schema.py` — normalized event model and validation
-- `src/nightfall/detectors/` — deterministic security invariants
-- `src/nightfall/engine.py` — orchestration and deduplication
-- `src/nightfall/scoring.py` — transparent severity/confidence model
-- `src/nightfall/reporting.py` — JSON and terminal output
-- `examples/` — synthetic, non-operational traces
-- `docs/` — threat model, architecture, rules, and research protocol
-- `tests/` — regression and schema tests
+`trace -> adapter -> canonical event schema -> detectors -> findings -> campaign/evaluation -> evidence bundle`
 
-## Trace format
+See [docs/PLATFORM.md](docs/PLATFORM.md), [Threat Model](docs/THREAT_MODEL.md), [Event Schema](docs/EVENT_SCHEMA.md), and [Research Protocol](docs/RESEARCH_PROTOCOL.md).
 
-One JSON object per line. Each event has `event_id`, `timestamp`, `actor`, `action`, and optional `target`, `trust`, `authorization`, `data`, and `metadata`. See [the schema](docs/EVENT_SCHEMA.md).
+## Important limitations
 
-## Safety boundary
+- The reference policy engine is an evaluation helper, not enforcement at a production tool gateway.
+- SHA-256 manifests detect file modification but are not digital signatures or proof of origin.
+- Precision/recall metrics depend on independent corpus labels and coverage of benign lookalikes.
+- No live target execution, network probing, credential collection, persistence, stealth, or destructive actions are implemented.
 
-Only test systems you own or are explicitly authorized to assess. Use synthetic data by default. Do not place secrets, credentials, personal data, or production payloads in traces. NIGHTFALL v0.1 is a trace analyzer, not a live exploitation framework.
-
-## Roadmap
-
-- [x] Versioned event model and offline analyzer
-- [x] Initial invariant detectors and synthetic fixtures
-- [x] JSON report and deterministic scoring
-- [ ] Signed evidence bundles and provenance attestations
-- [ ] Adapter SDK for common agent trace formats
-- [ ] Controlled sandbox campaign runner
-- [ ] Multi-run statistical confidence and baseline comparison
-- [ ] Human-reviewed policy packs
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+Only assess systems you own or are explicitly authorized to test. Sanitize all traces; never store credentials or personal data.
