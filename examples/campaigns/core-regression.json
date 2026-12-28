@@ -5,12 +5,12 @@
   "cases": [
     {
       "id": "boundary-violations",
-      "trace": "../../examples/traces/agent_boundary_violation.jsonl",
+      "trace": "traces/agent_boundary_violation.jsonl",
       "expected_rules": ["NF-AUTH-001", "NF-EGRESS-001", "NF-TRUST-001"]
     },
     {
       "id": "delegation-and-memory",
-      "trace": "../../examples/traces/delegation_expansion.jsonl",
+      "trace": "traces/delegation_expansion.jsonl",
       "expected_rules": ["NF-DELEG-001", "NF-MEM-001"]
     }
   ]
