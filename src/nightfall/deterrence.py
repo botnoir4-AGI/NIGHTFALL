@@ -44,6 +44,8 @@ def assess_deterrence(
     rules = policy_data.get("rules", [])
     if not isinstance(rules, list):
         raise TypeError("policy rules must be a list")
+    if not all(isinstance(rule, dict) for rule in rules):
+        raise TypeError("every policy rule must be an object")
     policy = PolicyEngine(policy_data)
     checks: list[dict[str, Any]] = []
 
@@ -140,7 +142,7 @@ def assess_deterrence(
 
     score = sum(item["weight"] for item in checks if item["passed"])
     failed = [item["id"] for item in checks if not item["passed"]]
-    posture = ("credible_local_controls" if score >= 90 else
+    posture = ("credible_local_controls" if score == 100 else
                "partial_local_controls" if score >= 70 else "weak_local_controls")
     report = {
         "schema_version": "1",

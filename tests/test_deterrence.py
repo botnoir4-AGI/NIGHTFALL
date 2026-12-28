@@ -41,6 +41,7 @@ def test_deterrence_assessment_detects_tampered_evidence(tmp_path):
     report = assess_deterrence(**args)
     assert "evidence_integrity" in report["summary"]["failed_checks"]
     assert report["score"] == 90
+    assert report["posture"] == "partial_local_controls"
 
 
 def test_deterrence_assessment_refuses_to_overwrite_output(tmp_path):
@@ -48,3 +49,15 @@ def test_deterrence_assessment_refuses_to_overwrite_output(tmp_path):
     args["output_path"].write_text("keep", encoding="utf-8")
     with pytest.raises(FileExistsError):
         assess_deterrence(**args)
+
+
+
+def test_deterrence_assessment_detects_tampered_audit(tmp_path):
+    args = _inputs(tmp_path)
+    audit = args["audit_path"]
+    entry = json.loads(audit.read_text(encoding="utf-8").splitlines()[0])
+    entry["outcome"] = "rewritten"
+    audit.write_text(json.dumps(entry) + chr(10), encoding="utf-8")
+    report = assess_deterrence(**args)
+    assert "audit_chain_integrity" in report["summary"]["failed_checks"]
+    assert report["posture"] == "partial_local_controls"
