@@ -1,0 +1,15 @@
+name: Runner allocation probe
+
+on:
+  push:
+    branches: ["feat/platform-v0.2"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm hosted runner allocation
+        run: echo RUNNER_ALLOCATION_OK
