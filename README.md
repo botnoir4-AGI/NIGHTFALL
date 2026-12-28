@@ -34,7 +34,7 @@ Requires Python 3.11+.
     nightfall policy-check examples/policies/default-deny.json --actor research-agent --action tool.call --target document_reader --scope read:docs
     nightfall access-check examples/access/umbra-owner-allowlist.json --principal umbra-control-plane --capability campaign:run
     nightfall evidence create examples/traces/delegation_expansion.jsonl --out ./evidence-run
-    nightfall evidence sign ./evidence-run --private-key C:\\secure\\nightfall-ed25519-private.pem
+    nightfall evidence sign ./evidence-run --private-key C:\secure\nightfall-ed25519-private.pem
     nightfall evidence verify ./evidence-run --public-key ./trusted/nightfall-ed25519-public.pem
     nightfall audit append ./audit.jsonl --principal owner-root --action incident:triage --outcome approved --ticket INC-001
     nightfall audit verify ./audit.jsonl
