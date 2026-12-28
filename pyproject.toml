@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nightfall-ai-redteam"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline multi-agent AI red-team research, campaigns, policy evaluation, and evidence integrity"
 readme = "README.md"
 requires-python = ">=3.11"
