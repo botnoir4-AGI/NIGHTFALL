@@ -24,7 +24,7 @@ jobs:
       - name: Install project and test dependencies
         run: python -m pip install -e ".[dev]"
       - name: Run tests
-        run: python -m pytest -vv --basetemp "$env:RUNNER_TEMP\nightfall-pytest"
+        run: python -m pytest -vv
       - name: Lint
         run: python -m ruff check .
       - name: CI diagnostics
